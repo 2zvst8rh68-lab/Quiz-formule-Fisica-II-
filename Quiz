@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Formule di Fisica II</title>
+  <!-- KaTeX CSS e JS da cdnjs -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5a6577;
+      --primary: #1f5fa8;
+      --primary-hover: #174982;
+      --primary-soft: #e8f0fa;
+      --border: #d8dee6;
+      --ok-bg: #e6f4ea;
+      --ok-border: #2e8540;
+      --ok-text: #1b5e2b;
+      --err-bg: #fce8e6;
+      --err-border: #c53929;
+      --err-text: #8c2318;
+      --warn-bg: #fff4e5;
+      --warn-border: #d97706;
+      --warn-text: #92400e;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f141c;
+        --card: #18202c;
+        --text: #e6ebf2;
+        --muted: #9aa6b8;
+        --primary: #6aa6f0;
+        --primary-hover: #8bbaf5;
+        --primary-soft: #1e2d42;
+        --border: #2c3849;
+        --ok-bg: #163322;
+        --ok-border: #3fa35b;
+        --ok-text: #a5e2b6;
+        --err-bg: #3b1c1a;
+        --err-border: #e06055;
+        --err-text: #f7b8b2;
+        --warn-bg: #3a2a14;
+        --warn-border: #f59e0b;
+        --warn-text: #fcd34d;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin: 0 0 6px 0;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin: 0 0 12px 0;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 12px 0;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 10px 16px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-primary {
+        color: #0b121c;
+      }
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      filter: brightness(0.95);
+    }
+
+    .btn-danger {
+      background-color: transparent;
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
+      font-weight: 600;
+      padding: 8px 14px;
+    }
+
+    .btn-danger.confirming {
+      background-color: var(--err-border);
+      color: #ffffff;
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+    }
+
+    .weak-list {
+      list-style: none;
+      margin: 12px 0 0 0;
+      padding: 0;
+    }
+
+    .weak-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .weak-list li:last-child {
+      border-bottom: none;
+    }
+
+    .err-pill {
+      background-color: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Header del quiz */
+    .quiz-header {
+      margin-bottom: 16px;
+    }
+
+    .quiz-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .link-menu {
+      background: transparent;
+      color: var(--primary);
+      font-weight: 700;
+      padding: 6px 0;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .quiz-mode-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .question-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 4px 0 6px 0;
+      color: var(--text);
+    }
+
+    .question-prompt {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Opzioni */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background-color: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      min-height: 60px;
+      color: var(--text);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
+    }
+
+    .option-btn:disabled {
+      opacity: 1;
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background-color: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.wrong {
+      background-color: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-letter {
+      flex: 0 0 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+
+    .option-btn.correct .option-letter {
+      background-color: var(--ok-border);
+      color: #ffffff;
+      border-color: var(--ok-border);
+    }
+
+    .option-btn.wrong .option-letter {
+      background-color: var(--err-border);
+      color: #ffffff;
+      border-color: var(--err-border);
+    }
+
+    /* Tessera formula sempre bianca e scura anche in dark mode */
+    .formula-tile {
+      flex: 1 1 auto;
+      min-width: 0;
+      background-color: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 14px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+    }
+
+    .formula-tile .katex-display {
+      margin: 0 !important;
+      text-align: left !important;
+    }
+
+    .formula-tile .katex {
+      font-size: 1.08em;
+      color: #111827 !important;
+    }
+
+    /* Feedback e Avanti */
+    .feedback-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      font-weight: 700;
+      font-size: 1rem;
+      border: 2px solid transparent;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background-color: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback-box.err {
+      background-color: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .next-wrap {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .next-wrap.show {
+      display: block;
+    }
+
+    /* Risultato finale */
+    .score-big {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .mistakes-list {
+      list-style: disc;
+      padding-left: 20px;
+      margin: 8px 0 0 0;
+    }
+
+    .mistakes-list li {
+      margin-bottom: 6px;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 8px;
+    }
+
+    footer {
+      margin-top: auto;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 16px 0 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- SCHERMATA INIZIALE (MENU) -->
+    <section id="screen-menu" class="screen active" aria-label="Menu principale">
+      <div class="card">
+        <div class="badge">Ingegneria Meccanica · Fisica II</div>
+        <h1>Quiz Formule di Fisica II</h1>
+        <p>Ripassa le 40 formule fondamentali di elettromagnetismo e onde con domande a risposta multipla e tracciamento dei punti deboli.</p>
+        <button id="btn-start-full" class="btn-primary">Quiz completo (40 domande)</button>
+        <div class="stats-bar">
+          <span id="seen-counter">Già affrontate: 0 su 40</span>
+          <button id="btn-reset" class="btn-danger" type="button">Azzera progressi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Per argomento</h2>
+        <p>Scegli una delle 6 categorie per una sessione mirata:</p>
+        <div id="category-chips" class="chips-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Ripasso dei punti deboli</h2>
+        <p>Una formula resta tra i punti deboli finché non dai 2 risposte corrette di fila.</p>
+        <button id="btn-start-weak" class="btn-secondary" disabled>Ripassa 0 formule</button>
+        <div id="weak-list-container"></div>
+      </div>
+    </section>
+
+    <!-- SCHERMATA QUIZ -->
+    <section id="screen-quiz" class="screen" aria-label="Domanda del quiz">
+      <div class="quiz-header">
+        <div class="quiz-header-top">
+          <button id="btn-back-menu" class="link-menu" type="button">← Menu</button>
+          <div id="quiz-mode-title" class="quiz-mode-title">Quiz completo</div>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="progress-label" class="progress-label">Domanda 1 di 40</div>
+      </div>
+
+      <div class="card">
+        <div id="q-category" class="badge">Elettrostatica</div>
+        <div id="q-name" class="question-title">Forza di Coulomb</div>
+        <div class="question-prompt">Qual è la formula corretta?</div>
+
+        <div id="options-container" class="options-list"></div>
+
+        <div id="feedback-box" class="feedback-box" role="status" aria-live="polite"></div>
+        <div id="next-wrap" class="next-wrap">
+          <button id="btn-next" class="btn-primary" type="button">Avanti</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHERMATA RISULTATO -->
+    <section id="screen-result" class="screen" aria-label="Risultato finale">
+      <div class="card">
+        <div class="badge">Sessione completata</div>
+        <div id="result-score" class="score-big">0 su 0 (0%)</div>
+        <div class="progress-track" style="height: 14px; margin-bottom: 16px;">
+          <div id="result-bar" class="progress-fill"></div>
+        </div>
+        <h2>Formule sbagliate</h2>
+        <div id="result-mistakes"></div>
+        <div class="result-actions">
+          <button id="btn-retry-mistakes" class="btn-primary" type="button" style="display:none;">Rifai gli errori</button>
+          <button id="btn-result-menu" class="btn-secondary" type="button">Torna al menu</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>Elettromagnetismo e Onde · Ripasso formule con KaTeX</footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "f2q_v1";
+
+      const CATEGORIES = [
+        "Elettrostatica",
+        "Condensatori e dielettrici",
+        "Correnti",
+        "Magnetostatica",
+        "Induzione",
+        "Maxwell e onde"
+      ];
+
+      // 40 formule con 1 risposta corretta e 3 distrattori distinti e plausibili (160 formule totali)
+      const QUESTIONS = [
+        // ELETTROSTATICA (1-8)
+        {
+          id: 1,
+          cat: "Elettrostatica",
+          name: "Forza di Coulomb",
+          correct: "\\vec F=\\frac{qQ}{4\\pi\\varepsilon_0 r^2}\\hat u_r",
+          distractors: [
+            "\\vec F=\\frac{qQ}{4\\pi\\varepsilon_0 r^3}\\hat u_r",
+            "\\vec F=\\frac{qQ}{4\\pi\\varepsilon_0 r}\\hat u_r",
+            "\\vec F=\\frac{qQ}{\\varepsilon_0 r^2}\\hat u_r"
+          ]
+        },
+        {
+          id: 2,
+          cat: "Elettrostatica",
+          name: "Campo di una carica puntiforme",
+          correct: "\\vec E=\\frac{Q}{4\\pi\\varepsilon_0 r^2}\\hat u_r",
+          distractors: [
+            "\\vec E=\\frac{Q}{4\\pi\\varepsilon_0 r}\\hat u_r",
+            "\\vec E=\\frac{Q}{4\\pi\\varepsilon_0 r^3}\\hat u_r",
+            "\\vec E=-\\frac{Q}{4\\pi\\varepsilon_0 r^2}\\hat u_r"
+          ]
+        },
+        {
+          id: 3,
+          cat: "Elettrostatica",
+          name: "Potenziale di una carica e legame con il campo",
+          correct: "V=\\frac{q}{4\\pi\\varepsilon_0 r},\\quad \\vec E=-\\nabla V",
+          distractors: [
+            "V=\\frac{q}{4\\pi\\varepsilon_0 r^2},\\quad \\vec E=-\\nabla V",
+            "V=\\frac{q}{4\\pi\\varepsilon_0 r},\\quad \\vec E=\\nabla V",
+            "V=\\frac{q}{2\\pi\\varepsilon_0 r},\\quad \\vec E=-\\nabla V"
+          ]
+        },
+        {
+          id: 4,
+          cat: "Elettrostatica",
+          name: "Energia potenziale elettrostatica",
+          correct: "U=q_0V=\\frac{q_0 q}{4\\pi\\varepsilon_0 r}",
+          distractors: [
+            "U=q_0V=\\frac{q_0 q}{4\\pi\\varepsilon_0 r^2}",
+            "U=q_0V=-\\frac{q_0 q}{4\\pi\\varepsilon_0 r}",
+            "U=\\frac{V}{q_0}=\\frac{q}{4\\pi\\varepsilon_0 r}"
+          ]
+        },
+        {
+          id: 5,
+          cat: "Elettrostatica",
+          name: "Dipolo: potenziale, momento meccanico, energia",
+          correct: "V=\\frac{\\vec p\\cdot\\hat u_r}{4\\pi\\varepsilon_0 r^2},\\ \\vec M=\\vec p\\times\\vec E,\\ U=-\\vec p\\cdot\\vec E",
+          distractors: [
+            "V=\\frac{\\vec p\\cdot\\hat u_r}{4\\pi\\varepsilon_0 r^2},\\ \\vec M=\\vec p\\cdot\\vec E,\\ U=-\\vec p\\cdot\\vec E",
+            "V=\\frac{\\vec p\\cdot\\hat u_r}{4\\pi\\varepsilon_0 r^3},\\ \\vec M=\\vec p\\times\\vec E,\\ U=-\\vec p\\cdot\\vec E",
+            "V=\\frac{\\vec p\\cdot\\hat u_r}{4\\pi\\varepsilon_0 r^2},\\ \\vec M=\\vec p\\times\\vec E,\\ U=\\vec p\\cdot\\vec E"
+          ]
+        },
+        {
+          id: 6,
+          cat: "Elettrostatica",
+          name: "Legge di Gauss (integrale e differenziale)",
+          correct: "\\oint\\vec E\\cdot\\hat u_n\\,d\\Sigma=\\frac{Q}{\\varepsilon_0},\\quad \\nabla\\cdot\\vec E=\\frac{\\rho}{\\varepsilon_0}",
+          distractors: [
+            "\\oint\\vec E\\cdot\\hat u_n\\,d\\Sigma=\\frac{Q}{\\varepsilon_0},\\quad \\nabla\\times\\vec E=\\frac{\\rho}{\\varepsilon_0}",
+            "\\oint\\vec E\\cdot\\hat u_n\\,d\\Sigma=\\varepsilon_0 Q,\\quad \\nabla\\cdot\\vec E=\\varepsilon_0\\rho",
+            "\\oint\\vec E\\cdot\\hat u_n\\,d\\Sigma=\\frac{Q}{4\\pi\\varepsilon_0},\\quad \\nabla\\cdot\\vec E=\\frac{\\rho}{\\varepsilon_0}"
+          ]
+        },
+        {
+          id: 7,
+          cat: "Elettrostatica",
+          name: "Campo di un piano infinito carico",
+          correct: "E=\\frac{\\sigma}{2\\varepsilon_0}",
+          distractors: [
+            "E=\\frac{\\sigma}{\\varepsilon_0}",
+            "E=\\frac{2\\sigma}{\\varepsilon_0}",
+            "E=\\frac{\\sigma}{4\\pi\\varepsilon_0}"
+          ]
+        },
+        {
+          id: 8,
+          cat: "Elettrostatica",
+          name: "Sfera uniformemente carica, dentro e fuori",
+          correct: "E=\\frac{\\rho r}{3\\varepsilon_0}\\ (r<R),\\quad E=\\frac{Q}{4\\pi\\varepsilon_0 r^2}\\ (r>R)",
+          distractors: [
+            "E=\\frac{\\rho r}{2\\varepsilon_0}\\ (r<R),\\quad E=\\frac{Q}{4\\pi\\varepsilon_0 r^2}\\ (r>R)",
+            "E=\\frac{\\rho r}{3\\varepsilon_0}\\ (r<R),\\quad E=\\frac{Q}{4\\pi\\varepsilon_0 r}\\ (r>R)",
+            "E=\\frac{\\rho r^2}{3\\varepsilon_0}\\ (r<R),\\quad E=\\frac{Q}{4\\pi\\varepsilon_0 r^2}\\ (r>R)"
+          ]
+        },
+
+        // CONDENSATORI E DIELETTRICI (9-14)
+        {
+          id: 9,
+          cat: "Condensatori e dielettrici",
+          name: "Capacità: definizione, piano, cilindrico",
+          correct: "C=\\frac{Q}{\\Delta V},\\ C_{piano}=\\frac{\\varepsilon_0\\Sigma}{h},\\ C_{cil}=\\frac{2\\pi\\varepsilon_0 h}{\\ln(R_2/R_1)}",
+          distractors: [
+            "C=\\frac{\\Delta V}{Q},\\ C_{piano}=\\frac{\\varepsilon_0\\Sigma}{h},\\ C_{cil}=\\frac{2\\pi\\varepsilon_0 h}{\\ln(R_2/R_1)}",
+            "C=\\frac{Q}{\\Delta V},\\ C_{piano}=\\frac{\\varepsilon_0 h}{\\Sigma},\\ C_{cil}=\\frac{2\\pi\\varepsilon_0 h}{\\ln(R_2/R_1)}",
+            "C=\\frac{Q}{\\Delta V},\\ C_{piano}=\\frac{\\varepsilon_0\\Sigma}{h},\\ C_{cil}=\\frac{4\\pi\\varepsilon_0 h}{\\ln(R_2/R_1)}"
+          ]
+        },
+        {
+          id: 10,
+          cat: "Condensatori e dielettrici",
+          name: "Capacità equivalente serie e parallelo",
+          correct: "\\frac{1}{C_{eq}}=\\sum\\frac{1}{C_i}\\ (\\text{serie}),\\ C_{eq}=\\sum C_i\\ (\\text{parallelo})",
+          distractors: [
+            "C_{eq}=\\sum C_i\\ (\\text{serie}),\\ \\frac{1}{C_{eq}}=\\sum\\frac{1}{C_i}\\ (\\text{parallelo})",
+            "\\frac{1}{C_{eq}}=\\sum C_i\\ (\\text{serie}),\\ C_{eq}=\\sum \\frac{1}{C_i}\\ (\\text{parallelo})",
+            "C_{eq}=\\sum\\frac{1}{C_i}\\ (\\text{serie}),\\ C_{eq}=\\sum C_i\\ (\\text{parallelo})"
+          ]
+        },
+        {
+          id: 11,
+          cat: "Condensatori e dielettrici",
+          name: "Energia del condensatore e densità di energia",
+          correct: "U_e=\\frac12 C\\Delta V^2=\\frac{Q^2}{2C},\\quad u_e=\\frac12\\varepsilon_0E^2",
+          distractors: [
+            "U_e=C\\Delta V^2=\\frac{Q^2}{C},\\quad u_e=\\frac12\\varepsilon_0E^2",
+            "U_e=\\frac12 C\\Delta V^2=\\frac{Q^2}{2C},\\quad u_e=\\frac{E^2}{2\\varepsilon_0}",
+            "U_e=\\frac12 C\\Delta V^2=\\frac{Q}{2C},\\quad u_e=\\frac12\\varepsilon_0E^2"
+          ]
+        },
+        {
+          id: 12,
+          cat: "Condensatori e dielettrici",
+          name: "Dielettrico: capacità, campo, polarizzazione, spostamento",
+          correct: "C=\\varepsilon_rC_0,\\ E=\\frac{E_0}{\\varepsilon_r},\\ \\vec P=\\varepsilon_0(\\varepsilon_r-1)\\vec E,\\ \\vec D=\\varepsilon_0\\varepsilon_r\\vec E",
+          distractors: [
+            "C=\\frac{C_0}{\\varepsilon_r},\\ E=\\varepsilon_r E_0,\\ \\vec P=\\varepsilon_0(\\varepsilon_r-1)\\vec E,\\ \\vec D=\\varepsilon_0\\varepsilon_r\\vec E",
+            "C=\\varepsilon_rC_0,\\ E=\\frac{E_0}{\\varepsilon_r},\\ \\vec P=\\varepsilon_0(\\varepsilon_r+1)\\vec E,\\ \\vec D=\\varepsilon_0\\varepsilon_r\\vec E",
+            "C=\\varepsilon_rC_0,\\ E=\\frac{E_0}{\\varepsilon_r},\\ \\vec P=\\varepsilon_0(\\varepsilon_r-1)\\vec E,\\ \\vec D=\\frac{\\varepsilon_0}{\\varepsilon_r}\\vec E"
+          ]
+        },
+        {
+          id: 13,
+          cat: "Condensatori e dielettrici",
+          name: "Cariche di polarizzazione e Gauss per D",
+          correct: "\\sigma_P=\\vec P\\cdot\\hat u_n,\\ \\rho_P=-\\nabla\\cdot\\vec P,\\ \\nabla\\cdot\\vec D=\\rho_{lib}",
+          distractors: [
+            "\\sigma_P=\\vec P\\cdot\\hat u_n,\\ \\rho_P=\\nabla\\cdot\\vec P,\\ \\nabla\\cdot\\vec D=\\rho_{lib}",
+            "\\sigma_P=\\vec P\\cdot\\hat u_n,\\ \\rho_P=-\\nabla\\times\\vec P,\\ \\nabla\\cdot\\vec D=\\rho_{lib}",
+            "\\sigma_P=\\vec P\\times\\hat u_n,\\ \\rho_P=-\\nabla\\cdot\\vec P,\\ \\nabla\\cdot\\vec D=\\rho_{lib}"
+          ]
+        },
+        {
+          id: 14,
+          cat: "Condensatori e dielettrici",
+          name: "Clausius–Mossotti",
+          correct: "\\frac{n\\alpha}{3}=\\frac{\\varepsilon_r-1}{\\varepsilon_r+2}",
+          distractors: [
+            "\\frac{n\\alpha}{3}=\\frac{\\varepsilon_r+2}{\\varepsilon_r-1}",
+            "\\frac{n\\alpha}{3}=\\frac{\\varepsilon_r+1}{\\varepsilon_r-2}",
+            "\\frac{n\\alpha}{2}=\\frac{\\varepsilon_r-1}{\\varepsilon_r+2}"
+          ]
+        },
+
+        // CORRENTI (15-19)
+        {
+          id: 15,
+          cat: "Correnti",
+          name: "Corrente, densità di corrente, continuità",
+          correct: "I=\\frac{dq}{dt},\\ \\vec j=nq\\vec v_d,\\ \\nabla\\cdot\\vec j=-\\frac{\\partial\\rho}{\\partial t}",
+          distractors: [
+            "I=\\frac{dq}{dt},\\ \\vec j=nq\\vec v_d,\\ \\nabla\\cdot\\vec j=\\frac{\\partial\\rho}{\\partial t}",
+            "I=\\frac{dq}{dt},\\ \\vec j=nq\\vec v_d,\\ \\nabla\\times\\vec j=-\\frac{\\partial\\rho}{\\partial t}",
+            "I=\\frac{dq}{dt},\\ \\vec j=\\frac{nq}{\\vec v_d},\\ \\nabla\\cdot\\vec j=-\\frac{\\partial\\rho}{\\partial t}"
+          ]
+        },
+        {
+          id: 16,
+          cat: "Correnti",
+          name: "Ohm locale e globale",
+          correct: "\\vec j=\\sigma\\vec E,\\ \\sigma=\\frac{nq^2\\tau}{m},\\ \\Delta V=RI,\\ R=\\frac{\\rho l}{\\Sigma}",
+          distractors: [
+            "\\vec j=\\sigma\\vec E,\\ \\sigma=\\frac{nq\\tau}{m},\\ \\Delta V=RI,\\ R=\\frac{\\rho l}{\\Sigma}",
+            "\\vec j=\\sigma\\vec E,\\ \\sigma=\\frac{nq^2\\tau}{m},\\ \\Delta V=RI,\\ R=\\frac{\\rho\\Sigma}{l}",
+            "\\vec j=\\frac{\\vec E}{\\sigma},\\ \\sigma=\\frac{nq^2\\tau}{m},\\ \\Delta V=RI,\\ R=\\frac{\\rho l}{\\Sigma}"
+          ]
+        },
+        {
+          id: 17,
+          cat: "Correnti",
+          name: "Potenza Joule",
+          correct: "P=RI^2=\\Delta V\\,I",
+          distractors: [
+            "P=R^2I=\\Delta V\\,I",
+            "P=\\frac12 RI^2=\\Delta V\\,I",
+            "P=\\frac{R}{I^2}=\\Delta V\\,I"
+          ]
+        },
+        {
+          id: 18,
+          cat: "Correnti",
+          name: "Resistenze in serie e parallelo",
+          correct: "R_{eq}=\\sum R_i\\ (\\text{serie}),\\ \\frac{1}{R_{eq}}=\\sum\\frac{1}{R_i}\\ (\\text{parallelo})",
+          distractors: [
+            "\\frac{1}{R_{eq}}=\\sum\\frac{1}{R_i}\\ (\\text{serie}),\\ R_{eq}=\\sum R_i\\ (\\text{parallelo})",
+            "R_{eq}=\\sum R_i\\ (\\text{serie}),\\ R_{eq}=\\sum\\frac{1}{R_i}\\ (\\text{parallelo})",
+            "\\frac{1}{R_{eq}}=\\sum R_i\\ (\\text{serie}),\\ R_{eq}=\\sum\\frac{1}{R_i}\\ (\\text{parallelo})"
+          ]
+        },
+        {
+          id: 19,
+          cat: "Correnti",
+          name: "Circuito RC",
+          correct: "q=C\\mathcal{E}(1-e^{-t/RC}),\\ q=q_0e^{-t/RC},\\ \\tau=RC",
+          distractors: [
+            "q=C\\mathcal{E}(1-e^{-t/RC}),\\ q=q_0e^{-t/RC},\\ \\tau=\\frac{R}{C}",
+            "q=C\\mathcal{E}(1+e^{-t/RC}),\\ q=q_0e^{-t/RC},\\ \\tau=RC",
+            "q=\\frac{\\mathcal{E}}{C}(1-e^{-t/RC}),\\ q=q_0e^{-t/RC},\\ \\tau=RC"
+          ]
+        },
+
+        // MAGNETOSTATICA (20-27)
+        {
+          id: 20,
+          cat: "Magnetostatica",
+          name: "Forza di Lorentz, raggio e periodo",
+          correct: "\\vec F=q\\vec v\\times\\vec B,\\ r=\\frac{mv}{qB},\\ T=\\frac{2\\pi m}{qB}",
+          distractors: [
+            "\\vec F=q\\vec v\\cdot\\vec B,\\ r=\\frac{mv}{qB},\\ T=\\frac{2\\pi m}{qB}",
+            "\\vec F=q\\vec v\\times\\vec B,\\ r=\\frac{qB}{mv},\\ T=\\frac{2\\pi m}{qB}",
+            "\\vec F=q\\vec v\\times\\vec B,\\ r=\\frac{mv}{qB},\\ T=\\frac{\\pi m}{qB}"
+          ]
+        },
+        {
+          id: 21,
+          cat: "Magnetostatica",
+          name: "Seconda legge di Laplace",
+          correct: "d\\vec F=I\\,d\\vec\\ell\\times\\vec B",
+          distractors: [
+            "d\\vec F=I\\,d\\vec\\ell\\cdot\\vec B",
+            "d\\vec F=-I\\,d\\vec\\ell\\times\\vec B",
+            "d\\vec F=\\frac{I}{d\\vec\\ell}\\times\\vec B"
+          ]
+        },
+        {
+          id: 22,
+          cat: "Magnetostatica",
+          name: "Dipolo magnetico",
+          correct: "\\vec m=I\\Sigma\\hat u_n,\\ \\vec M=\\vec m\\times\\vec B,\\ U_m=-\\vec m\\cdot\\vec B",
+          distractors: [
+            "\\vec m=I\\Sigma\\hat u_n,\\ \\vec M=\\vec m\\cdot\\vec B,\\ U_m=-\\vec m\\cdot\\vec B",
+            "\\vec m=I\\Sigma\\hat u_n,\\ \\vec M=\\vec m\\times\\vec B,\\ U_m=\\vec m\\cdot\\vec B",
+            "\\vec m=\\frac{I}{\\Sigma}\\hat u_n,\\ \\vec M=\\vec m\\times\\vec B,\\ U_m=-\\vec m\\cdot\\vec B"
+          ]
+        },
+        {
+          id: 23,
+          cat: "Magnetostatica",
+          name: "Biot–Savart",
+          correct: "d\\vec B=\\frac{\\mu_0}{4\\pi}\\frac{I\\,d\\vec\\ell\\times\\hat u_r}{r^2}",
+          distractors: [
+            "d\\vec B=\\frac{\\mu_0}{4\\pi}\\frac{I\\,d\\vec\\ell\\times\\hat u_r}{r^3}",
+            "d\\vec B=\\frac{\\mu_0}{4\\pi}\\frac{I\\,d\\vec\\ell\\cdot\\hat u_r}{r^2}",
+            "d\\vec B=\\frac{\\mu_0}{2\\pi}\\frac{I\\,d\\vec\\ell\\times\\hat u_r}{r^2}"
+          ]
+        },
+        {
+          id: 24,
+          cat: "Magnetostatica",
+          name: "Filo infinito, centro spira, solenoide",
+          correct: "B=\\frac{\\mu_0I}{2\\pi r},\\ B_{centro}=\\frac{\\mu_0I}{2R},\\ B=\\mu_0nI",
+          distractors: [
+            "B=\\frac{\\mu_0I}{4\\pi r},\\ B_{centro}=\\frac{\\mu_0I}{2R},\\ B=\\mu_0nI",
+            "B=\\frac{\\mu_0I}{2\\pi r},\\ B_{centro}=\\frac{\\mu_0I}{2\\pi R},\\ B=\\mu_0nI",
+            "B=\\frac{\\mu_0I}{2\\pi r^2},\\ B_{centro}=\\frac{\\mu_0I}{2R},\\ B=\\mu_0nI"
+          ]
+        },
+        {
+          id: 25,
+          cat: "Magnetostatica",
+          name: "Forza tra fili paralleli",
+          correct: "F=\\frac{\\mu_0I_1I_2\\,l}{2\\pi d}",
+          distractors: [
+            "F=\\frac{\\mu_0I_1I_2\\,l}{4\\pi d}",
+            "F=\\frac{\\mu_0I_1I_2\\,l}{2\\pi d^2}",
+            "F=\\frac{2\\pi\\mu_0I_1I_2\\,l}{d}"
+          ]
+        },
+        {
+          id: 26,
+          cat: "Magnetostatica",
+          name: "Ampère",
+          correct: "\\oint\\vec B\\cdot d\\vec\\ell=\\mu_0I_c,\\quad \\nabla\\times\\vec B=\\mu_0\\vec j",
+          distractors: [
+            "\\oint\\vec B\\cdot d\\vec\\ell=\\mu_0I_c,\\quad \\nabla\\cdot\\vec B=\\mu_0\\vec j",
+            "\\oint\\vec B\\cdot d\\vec\\ell=\\frac{I_c}{\\mu_0},\\quad \\nabla\\times\\vec B=\\frac{\\vec j}{\\mu_0}",
+            "\\oint\\vec B\\times d\\vec\\ell=\\mu_0I_c,\\quad \\nabla\\times\\vec B=\\mu_0\\vec j"
+          ]
+        },
+        {
+          id: 27,
+          cat: "Magnetostatica",
+          name: "Campo H nei materiali",
+          correct: "\\vec H=\\frac{\\vec B}{\\mu_0}-\\vec M,\\ \\vec B=\\mu_0\\mu_r\\vec H,\\ \\oint\\vec H\\cdot d\\vec\\ell=I_c",
+          distractors: [
+            "\\vec H=\\frac{\\vec B}{\\mu_0}+\\vec M,\\ \\vec B=\\mu_0\\mu_r\\vec H,\\ \\oint\\vec H\\cdot d\\vec\\ell=I_c",
+            "\\vec H=\\mu_0\\vec B-\\vec M,\\ \\vec B=\\mu_0\\mu_r\\vec H,\\ \\oint\\vec H\\cdot d\\vec\\ell=I_c",
+            "\\vec H=\\frac{\\vec B}{\\mu_0}-\\vec M,\\ \\vec B=\\frac{\\mu_0}{\\mu_r}\\vec H,\\ \\oint\\vec H\\cdot d\\vec\\ell=I_c"
+          ]
+        },
+
+        // INDUZIONE (28-34)
+        {
+          id: 28,
+          cat: "Induzione",
+          name: "Faraday–Neumann–Lenz",
+          correct: "\\mathcal{E}_i=-\\frac{d\\Phi}{dt},\\quad \\nabla\\times\\vec E=-\\frac{\\partial\\vec B}{\\partial t}",
+          distractors: [
+            "\\mathcal{E}_i=\\frac{d\\Phi}{dt},\\quad \\nabla\\times\\vec E=\\frac{\\partial\\vec B}{\\partial t}",
+            "\\mathcal{E}_i=-\\frac{d\\Phi}{dt},\\quad \\nabla\\cdot\\vec E=-\\frac{\\partial\\vec B}{\\partial t}",
+            "\\mathcal{E}_i=-\\frac{d\\Phi}{dt},\\quad \\nabla\\times\\vec B=-\\frac{\\partial\\vec E}{\\partial t}"
+          ]
+        },
+        {
+          id: 29,
+          cat: "Induzione",
+          name: "Barra mobile",
+          correct: "\\mathcal{E}_i=Bbv,\\quad F=\\frac{B^2b^2v}{R+r}",
+          distractors: [
+            "\\mathcal{E}_i=Bbv,\\quad F=\\frac{Bbv}{R+r}",
+            "\\mathcal{E}_i=Bbv,\\quad F=\\frac{B^2b^2v^2}{R+r}",
+            "\\mathcal{E}_i=\\frac{Bv}{b},\\quad F=\\frac{B^2b^2v}{R+r}"
+          ]
+        },
+        {
+          id: 30,
+          cat: "Induzione",
+          name: "Spira rotante",
+          correct: "\\mathcal{E}_i=\\omega B\\Sigma\\sin\\omega t",
+          distractors: [
+            "\\mathcal{E}_i=\\omega B\\Sigma\\cos\\omega t",
+            "\\mathcal{E}_i=-\\omega^2 B\\Sigma\\sin\\omega t",
+            "\\mathcal{E}_i=\\frac{B\\Sigma}{\\omega}\\sin\\omega t"
+          ]
+        },
+        {
+          id: 31,
+          cat: "Induzione",
+          name: "Legge di Felici",
+          correct: "\\Delta q=-\\frac{\\Delta\\Phi}{R}",
+          distractors: [
+            "\\Delta q=\\frac{\\Delta\\Phi}{R}",
+            "\\Delta q=-\\frac{R}{\\Delta\\Phi}",
+            "\\Delta q=-R\\,\\Delta\\Phi"
+          ]
+        },
+        {
+          id: 32,
+          cat: "Induzione",
+          name: "Autoinduzione e circuito RL",
+          correct: "\\Phi=LI,\\ \\mathcal{E}_i=-L\\frac{dI}{dt},\\ I=\\frac{\\mathcal{E}}{R}(1-e^{-t/\\tau}),\\ \\tau=\\frac{L}{R}",
+          distractors: [
+            "\\Phi=LI,\\ \\mathcal{E}_i=-L\\frac{dI}{dt},\\ I=\\frac{\\mathcal{E}}{R}(1-e^{-t/\\tau}),\\ \\tau=\\frac{R}{L}",
+            "\\Phi=LI,\\ \\mathcal{E}_i=-L\\frac{dI}{dt},\\ I=\\frac{\\mathcal{E}}{R}(1-e^{-t/\\tau}),\\ \\tau=LR",
+            "\\Phi=LI,\\ \\mathcal{E}_i=L\\frac{dI}{dt},\\ I=\\frac{\\mathcal{E}}{R}(1-e^{-t/\\tau}),\\ \\tau=\\frac{L}{R}"
+          ]
+        },
+        {
+          id: 33,
+          cat: "Induzione",
+          name: "Energia magnetica",
+          correct: "U_m=\\frac12LI^2,\\quad u_m=\\frac{B^2}{2\\mu_0}",
+          distractors: [
+            "U_m=\\frac12LI^2,\\quad u_m=\\frac12\\mu_0B^2",
+            "U_m=LI^2,\\quad u_m=\\frac{B^2}{2\\mu_0}",
+            "U_m=\\frac12L^2I,\\quad u_m=\\frac{B^2}{2\\mu_0}"
+          ]
+        },
+        {
+          id: 34,
+          cat: "Induzione",
+          name: "Energia di due circuiti accoppiati",
+          correct: "U_m=\\frac12L_1I_1^2+\\frac12L_2I_2^2+MI_1I_2",
+          distractors: [
+            "U_m=\\frac12L_1I_1^2+\\frac12L_2I_2^2-MI_1I_2",
+            "U_m=\\frac12L_1I_1^2+\\frac12L_2I_2^2+\\frac12MI_1I_2",
+            "U_m=\\frac12L_1I_1^2+\\frac12L_2I_2^2+2MI_1I_2"
+          ]
+        },
+
+        // MAXWELL E ONDE (35-40)
+        {
+          id: 35,
+          cat: "Maxwell e onde",
+          name: "Corrente di spostamento e Ampère–Maxwell",
+          correct: "\\vec j_s=\\varepsilon_0\\frac{\\partial\\vec E}{\\partial t},\\quad \\nabla\\times\\vec B=\\mu_0\\vec j+\\mu_0\\varepsilon_0\\frac{\\partial\\vec E}{\\partial t}",
+          distractors: [
+            "\\vec j_s=\\varepsilon_0\\frac{\\partial\\vec E}{\\partial t},\\quad \\nabla\\times\\vec B=\\mu_0\\vec j-\\mu_0\\varepsilon_0\\frac{\\partial\\vec E}{\\partial t}",
+            "\\vec j_s=\\varepsilon_0\\frac{\\partial\\vec E}{\\partial t},\\quad \\nabla\\cdot\\vec B=\\mu_0\\vec j+\\mu_0\\varepsilon_0\\frac{\\partial\\vec E}{\\partial t}",
+            "\\vec j_s=\\frac{1}{\\varepsilon_0}\\frac{\\partial\\vec E}{\\partial t},\\quad \\nabla\\times\\vec B=\\mu_0\\vec j+\\frac{\\mu_0}{\\varepsilon_0}\\frac{\\partial\\vec E}{\\partial t}"
+          ]
+        },
+        {
+          id: 36,
+          cat: "Maxwell e onde",
+          name: "Equazione d'onda e onda armonica",
+          correct: "\\nabla^2\\psi-\\frac{1}{v^2}\\frac{\\partial^2\\psi}{\\partial t^2}=0,\\quad \\psi=A\\sin(kx-\\omega t)",
+          distractors: [
+            "\\nabla^2\\psi+\\frac{1}{v^2}\\frac{\\partial^2\\psi}{\\partial t^2}=0,\\quad \\psi=A\\sin(kx-\\omega t)",
+            "\\nabla^2\\psi-v^2\\frac{\\partial^2\\psi}{\\partial t^2}=0,\\quad \\psi=A\\sin(kx-\\omega t)",
+            "\\nabla^2\\psi-\\frac{1}{v}\\frac{\\partial^2\\psi}{\\partial t^2}=0,\\quad \\psi=A\\sin(kx-\\omega t)"
+          ]
+        },
+        {
+          id: 37,
+          cat: "Maxwell e onde",
+          name: "Parametri dell'onda",
+          correct: "k=\\frac{2\\pi}{\\lambda},\\ \\omega=\\frac{2\\pi}{T}=kv,\\ v=\\lambda f",
+          distractors: [
+            "k=\\frac{2\\pi}{\\lambda},\\ \\omega=\\frac{2\\pi}{T}=\\frac{k}{v},\\ v=\\lambda f",
+            "k=\\frac{\\lambda}{2\\pi},\\ \\omega=\\frac{2\\pi}{T}=kv,\\ v=\\lambda f",
+            "k=\\frac{2\\pi}{\\lambda},\\ \\omega=\\frac{2\\pi}{T}=kv,\\ v=\\frac{\\lambda}{f}"
+          ]
+        },
+        {
+          id: 38,
+          cat: "Maxwell e onde",
+          name: "Onda EM: velocità, ampiezze, energia",
+          correct: "c=\\frac{1}{\\sqrt{\\varepsilon_0\\mu_0}},\\ |B|=\\frac{|E|}{c},\\ u_{em}=\\varepsilon_0E^2",
+          distractors: [
+            "c=\\sqrt{\\varepsilon_0\\mu_0},\\ |B|=\\frac{|E|}{c},\\ u_{em}=\\varepsilon_0E^2",
+            "c=\\frac{1}{\\sqrt{\\varepsilon_0\\mu_0}},\\ |B|=c|E|,\\ u_{em}=\\varepsilon_0E^2",
+            "c=\\frac{1}{\\sqrt{\\varepsilon_0\\mu_0}},\\ |B|=\\frac{|E|}{c},\\ u_{em}=\\frac12\\varepsilon_0E^2"
+          ]
+        },
+        {
+          id: 39,
+          cat: "Maxwell e onde",
+          name: "Poynting e intensità",
+          correct: "\\vec S=\\frac{1}{\\mu_0}\\vec E\\times\\vec B,\\quad I=\\frac12\\varepsilon_0cE_0^2",
+          distractors: [
+            "\\vec S=\\mu_0\\vec E\\times\\vec B,\\quad I=\\frac12\\varepsilon_0cE_0^2",
+            "\\vec S=\\frac{1}{\\mu_0}\\vec E\\cdot\\vec B,\\quad I=\\frac12\\varepsilon_0cE_0^2",
+            "\\vec S=\\frac{1}{\\mu_0}\\vec E\\times\\vec B,\\quad I=\\varepsilon_0cE_0^2"
+          ]
+        },
+        {
+          id: 40,
+          cat: "Maxwell e onde",
+          name: "Pressione di radiazione",
+          correct: "P_{rad}=\\frac{I}{c}\\cos^2\\theta",
+          distractors: [
+            "P_{rad}=\\frac{I}{c}\\cos\\theta",
+            "P_{rad}=\\frac{2I}{c}\\cos\\theta",
+            "P_{rad}=Ic\\cos^2\\theta"
+          ]
+        }
+      ];
+
+      // Gestione storage sicura (localStorage con fallback in memoria)
+      let memoryStore = {};
+      let stats = loadStats();
+
+      function loadStats() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") return parsed;
+          }
+        } catch (e) {
+          // localStorage non disponibile o bloccato: usa la memoria
+        }
+        return memoryStore;
+      }
+
+      function saveStats() {
+        memoryStore = stats;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+        } catch (e) {
+          // Fallback silenzioso in memoria
+        }
+      }
+
+      function getStat(id) {
+        if (!stats[id]) return null;
+        return stats[id];
+      }
+
+      function recordAnswer(id, isCorrect) {
+        if (!stats[id]) {
+          stats[id] = { w: 0, s: 0 };
+        }
+        if (isCorrect) {
+          stats[id].s += 1;
+        } else {
+          stats[id].w += 1;
+          stats[id].s = 0;
+        }
+        saveStats();
+      }
+
+      function getWeakQuestions() {
+        return QUESTIONS.filter(function (q) {
+          const st = getStat(q.id);
+          return st && st.w > 0 && st.s < 2;
+        });
+      }
+
+      function getSeenCount() {
+        return QUESTIONS.filter(function (q) {
+          return Boolean(getStat(q.id));
+        }).length;
+      }
+
+      // Utility shuffle (Fisher-Yates)
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      // Stato della sessione corrente
+      let currentQueue = [];
+      let currentIndex = 0;
+      let currentModeTitle = "";
+      let sessionCorrect = 0;
+      let sessionMistakes = [];
+      let answeredCurrent = false;
+      let resetConfirmTimer = null;
+      let isResetConfirming = false;
+
+      // Elementi DOM
+      const screenMenu = document.getElementById("screen-menu");
+      const screenQuiz = document.getElementById("screen-quiz");
+      const screenResult = document.getElementById("screen-result");
+
+      const seenCounter = document.getElementById("seen-counter");
+      const btnReset = document.getElementById("btn-reset");
+      const categoryChips = document.getElementById("category-chips");
+      const btnStartFull = document.getElementById("btn-start-full");
+      const btnStartWeak = document.getElementById("btn-start-weak");
+      const weakListContainer = document.getElementById("weak-list-container");
+
+      const btnBackMenu = document.getElementById("btn-back-menu");
+      const quizModeTitle = document.getElementById("quiz-mode-title");
+      const progressFill = document.getElementById("progress-fill");
+      const progressLabel = document.getElementById("progress-label");
+      const qCategory = document.getElementById("q-category");
+      const qName = document.getElementById("q-name");
+      const optionsContainer = document.getElementById("options-container");
+      const feedbackBox = document.getElementById("feedback-box");
+      const nextWrap = document.getElementById("next-wrap");
+      const btnNext = document.getElementById("btn-next");
+
+      const resultScore = document.getElementById("result-score");
+      const resultBar = document.getElementById("result-bar");
+      const resultMistakes = document.getElementById("result-mistakes");
+      const btnRetryMistakes = document.getElementById("btn-retry-mistakes");
+      const btnResultMenu = document.getElementById("btn-result-menu");
+
+      function showScreen(screen) {
+        [screenMenu, screenQuiz, screenResult].forEach(function (s) {
+          s.classList.remove("active");
+        });
+        screen.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderMath(el, latex) {
+        if (window.katex && typeof window.katex.render === "function") {
+          try {
+            window.katex.render(latex, el, {
+              displayMode: true,
+              throwOnError: false,
+              strict: false
+            });
+            return;
+          } catch (e) {
+            // fallback sotto
+          }
+        }
+        el.textContent = "\\[" + latex + "\\]";
+        if (window.renderMathInElement) {
+          try {
+            window.renderMathInElement(el);
+          } catch (e) {}
+        }
+      }
+
+      function renderMenu() {
+        seenCounter.textContent = "Già affrontate: " + getSeenCount() + " su " + QUESTIONS.length;
+
+        // Chip categorie
+        categoryChips.innerHTML = "";
+        CATEGORIES.forEach(function (cat) {
+          const list = QUESTIONS.filter(function (q) { return q.cat === cat; });
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = cat + " (" + list.length + ")";
+          btn.addEventListener("click", function () {
+            startQuiz(list, cat);
+          });
+          categoryChips.appendChild(btn);
+        });
+
+        // Punti deboli
+        const weak = getWeakQuestions();
+        btnStartWeak.textContent = "Ripassa " + weak.length + " formule";
+        btnStartWeak.disabled = weak.length === 0;
+
+        weakListContainer.innerHTML = "";
+        if (weak.length === 0) {
+          const p = document.createElement("p");
+          p.className = "empty-msg";
+          p.textContent = "Nessuna formula debole al momento. Ottimo lavoro!";
+          weakListContainer.appendChild(p);
+        } else {
+          const ul = document.createElement("ul");
+          ul.className = "weak-list";
+          weak.forEach(function (q) {
+            const st = getStat(q.id);
+            const li = document.createElement("li");
+            const nameSpan = document.createElement("span");
+            nameSpan.textContent = q.name;
+            const errSpan = document.createElement("span");
+            errSpan.className = "err-pill";
+            errSpan.textContent = st.w === 1 ? "1 errore" : st.w + " errori";
+            li.appendChild(nameSpan);
+            li.appendChild(errSpan);
+            ul.appendChild(li);
+          });
+          weakListContainer.appendChild(ul);
+        }
+      }
+
+      function startQuiz(questions, modeTitle) {
+        currentQueue = shuffle(questions);
+        currentIndex = 0;
+        currentModeTitle = modeTitle;
+        sessionCorrect = 0;
+        sessionMistakes = [];
+        quizModeTitle.textContent = modeTitle;
+        showScreen(screenQuiz);
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        answeredCurrent = false;
+        const q = currentQueue[currentIndex];
+        const total = currentQueue.length;
+        const num = currentIndex + 1;
+
+        progressFill.style.width = ((num - 1) / total * 100) + "%";
+        progressLabel.textContent = "Domanda " + num + " di " + total;
+        qCategory.textContent = q.cat;
+        qName.textContent = q.name;
+
+        feedbackBox.className = "feedback-box";
+        feedbackBox.textContent = "";
+        nextWrap.className = "next-wrap";
+        btnNext.textContent = num === total ? "Vedi il risultato" : "Avanti";
+
+        const opts = shuffle([
+          { latex: q.correct, isCorrect: true },
+          { latex: q.distractors[0], isCorrect: false },
+          { latex: q.distractors[1], isCorrect: false },
+          { latex: q.distractors[2], isCorrect: false }
+        ]);
+
+        const letters = ["A", "B", "C", "D"];
+        optionsContainer.innerHTML = "";
+
+        opts.forEach(function (opt, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.dataset.correct = opt.isCorrect ? "1" : "0";
+
+          const letter = document.createElement("span");
+          letter.className = "option-letter";
+          letter.textContent = letters[idx];
+
+          const tile = document.createElement("span");
+          tile.className = "formula-tile";
+          renderMath(tile, opt.latex);
+
+          btn.appendChild(letter);
+          btn.appendChild(tile);
+
+          btn.addEventListener("click", function () {
+            if (answeredCurrent) return;
+            handleAnswer(btn, opt.isCorrect, q);
+          });
+
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedBtn, isCorrect, q) {
+        answeredCurrent = true;
+        recordAnswer(q.id, isCorrect);
+
+        const allBtns = optionsContainer.querySelectorAll(".option-btn");
+        allBtns.forEach(function (b) {
+          b.disabled = true;
+          if (b.dataset.correct === "1") {
+            b.classList.add("correct");
+          }
+        });
+
+        if (isCorrect) {
+          sessionCorrect += 1;
+          feedbackBox.textContent = "Corretto!";
+          feedbackBox.className = "feedback-box show ok";
+        } else {
+          selectedBtn.classList.add("wrong");
+          sessionMistakes.push(q);
+          feedbackBox.textContent = "Non è questa: la risposta giusta è evidenziata in verde";
+          feedbackBox.className = "feedback-box show err";
+        }
+
+        const total = currentQueue.length;
+        progressFill.style.width = ((currentIndex + 1) / total * 100) + "%";
+        nextWrap.className = "next-wrap show";
+
+        setTimeout(function () {
+          feedbackBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 60);
+      }
+
+      function showResult() {
+        const total = currentQueue.length;
+        const pct = total > 0 ? Math.round((sessionCorrect / total) * 100) : 0;
+
+        resultScore.textContent = sessionCorrect + " su " + total + " (" + pct + "%)";
+        resultBar.style.width = pct + "%";
+
+        resultMistakes.innerHTML = "";
+        if (sessionMistakes.length === 0) {
+          const p = document.createElement("p");
+          p.style.fontWeight = "700";
+          p.style.color = "var(--ok-text)";
+          p.textContent = "Nessun errore, ottimo!";
+          resultMistakes.appendChild(p);
+          btnRetryMistakes.style.display = "none";
+        } else {
+          const ul = document.createElement("ul");
+          ul.className = "mistakes-list";
+          sessionMistakes.forEach(function (q) {
+            const li = document.createElement("li");
+            li.textContent = q.name;
+            ul.appendChild(li);
+          });
+          resultMistakes.appendChild(ul);
+          btnRetryMistakes.style.display = "block";
+        }
+
+        showScreen(screenResult);
+      }
+
+      // Eventi
+      btnStartFull.addEventListener("click", function () {
+        startQuiz(QUESTIONS, "Quiz completo");
+      });
+
+      btnStartWeak.addEventListener("click", function () {
+        const weak = getWeakQuestions();
+        if (weak.length > 0) {
+          startQuiz(weak, "Ripasso punti deboli");
+        }
+      });
+
+      btnBackMenu.addEventListener("click", function () {
+        renderMenu();
+        showScreen(screenMenu);
+      });
+
+      btnNext.addEventListener("click", function () {
+        if (currentIndex + 1 < currentQueue.length) {
+          currentIndex += 1;
+          renderQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          showResult();
+        }
+      });
+
+      btnRetryMistakes.addEventListener("click", function () {
+        if (sessionMistakes.length > 0) {
+          startQuiz(sessionMistakes.slice(), "Rifai gli errori");
+        }
+      });
+
+      btnResultMenu.addEventListener("click", function () {
+        renderMenu();
+        showScreen(screenMenu);
+      });
+
+      // Conferma in due passaggi per "Azzera progressi"
+      btnReset.addEventListener("click", function () {
+        if (!isResetConfirming) {
+          isResetConfirming = true;
+          btnReset.textContent = "Conferma: azzera tutto";
+          btnReset.classList.add("confirming");
+          resetConfirmTimer = setTimeout(function () {
+            isResetConfirming = false;
+            btnReset.textContent = "Azzera progressi";
+            btnReset.classList.remove("confirming");
+          }, 4000);
+        } else {
+          clearTimeout(resetConfirmTimer);
+          isResetConfirming = false;
+          btnReset.textContent = "Azzera progressi";
+          btnReset.classList.remove("confirming");
+          stats = {};
+          saveStats();
+          renderMenu();
+        }
+      });
+
+      // Avvio iniziale
+      renderMenu();
+    })();
+  </script>
+</body>
+</html>
